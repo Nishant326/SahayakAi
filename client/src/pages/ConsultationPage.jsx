@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Mic, MicOff, Video, VideoOff, MonitorUp, PhoneOff } from 'lucide-react';
+import {
+  Mic, MicOff, Video, VideoOff, MonitorUp,
+  PhoneOff, MessageSquare, Send, Star
+} from 'lucide-react';
 import api from '../api';
 import socket from '../socket';
 
@@ -22,7 +25,15 @@ export default function ConsultationPage() {
   const [muted, setMuted] = useState(false);
   const [camOff, setCamOff] = useState(false);
   const [sharing, setSharing] = useState(false);
-  const [status, setStatus] = useState('Connecting...');
+  const [status, setStatus] = useState('Waiting for other participant...');
+  const [chatOpen, setChatOpen] = useState(true);
+  const [chatInput, setChatInput] = useState('');
+  const [messages, setMessages] = useState([]);
+
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [stars, setStars] = useState(5);
+  const [comment, setComment] = useState('');
+  const [submittingFeedback, setSubmittingFeedback] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -55,7 +66,6 @@ export default function ConsultationPage() {
       socket.connect();
       socket.emit('call:join', { sessionId });
 
-      // First peer in the room creates the offer when the second peer arrives
       socket.on('call:peer-joined', async () => {
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
@@ -81,13 +91,14 @@ export default function ConsultationPage() {
         }
       });
 
+      socket.on('call:chat', (msg) => {
+        setMessages((prev) => [...prev, msg]);
+      });
+
       socket.on('call:end', () => cleanupAndExit(false));
     }
 
-    initCall().catch((err) => {
-      console.error('Media error:', err);
-      setStatus('Camera/Mic permission denied');
-    });
+    initCall().catch(() => setStatus('Camera/Mic permission denied'));
 
     return () => {
       mounted = false;
@@ -95,6 +106,7 @@ export default function ConsultationPage() {
       socket.off('webrtc:offer');
       socket.off('webrtc:answer');
       socket.off('webrtc:ice-candidate');
+      socket.off('call:chat');
       socket.off('call:end');
       localStreamRef.current?.getTracks().forEach((t) => t.stop());
       screenStreamRef.current?.getTracks().forEach((t) => t.stop());
@@ -145,6 +157,17 @@ export default function ConsultationPage() {
     setSharing(false);
   };
 
+  const sendChat = (e) => {
+    e.preventDefault();
+    if (!chatInput.trim()) return;
+    socket.emit('call:chat', {
+      sessionId,
+      senderName: user.name || 'User',
+      text: chatInput.trim(),
+    });
+    setChatInput('');
+  };
+
   const cleanupAndExit = async (notifyPeer = true) => {
     if (notifyPeer) {
       socket.emit('call:end', { sessionId });
@@ -153,48 +176,179 @@ export default function ConsultationPage() {
     localStreamRef.current?.getTracks().forEach((t) => t.stop());
     screenStreamRef.current?.getTracks().forEach((t) => t.stop());
     pcRef.current?.close();
-    navigate(user.role === 'volunteer' ? '/volunteer' : '/student');
+
+    if (user.role === 'student') {
+      setShowFeedback(true);
+    } else {
+      navigate('/volunteer');
+    }
+  };
+
+  const submitFeedback = async (e) => {
+    e.preventDefault();
+    setSubmittingFeedback(true);
+    try {
+      await api.post('/feedback', { sessionId, rating: stars, comment });
+    } finally {
+      setSubmittingFeedback(false);
+      navigate('/student');
+    }
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white p-4 flex flex-col justify-between">
-      <div className="max-w-5xl w-full mx-auto flex justify-between items-center pb-3">
+    <div className="min-h-screen bg-slate-950 text-white p-4 flex flex-col gap-4">
+      <header className="max-w-7xl w-full mx-auto flex justify-between items-center bg-slate-900/80 border border-slate-800 px-5 py-3 rounded-2xl">
         <div>
-          <h1 className="text-lg font-bold">Live Consultation</h1>
-          <p className="text-xs text-slate-400">Session: {sessionId} • {status}</p>
+          <h1 className="text-base font-bold">Sahayak AI • Live Consultation</h1>
+          <p className="text-xs text-slate-400">Room: {sessionId}</p>
         </div>
+        <span
+          className={`text-xs font-semibold px-3 py-1 rounded-full ${
+            status === 'Connected' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
+          }`}
+        >
+          {status}
+        </span>
+      </header>
+
+      <div className="max-w-7xl w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-4 gap-4 min-h-[420px]">
+        <div className={`${chatOpen ? 'lg:col-span-3' : 'lg:col-span-4'} relative bg-slate-900 rounded-3xl overflow-hidden border border-slate-800`}>
+          <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-full object-cover min-h-[380px]" />
+          <span className="absolute top-3 left-3 bg-black/60 text-xs px-3 py-1 rounded-full">
+            Remote Participant
+          </span>
+
+          <div className="absolute bottom-3 right-3 w-44 sm:w-56 aspect-video bg-slate-800 rounded-2xl overflow-hidden border-2 border-slate-700 shadow-2xl">
+            <video ref={localVideoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
+            <span className="absolute bottom-1.5 left-2 bg-black/60 text-[10px] px-2 py-0.5 rounded-full">
+              You ({user.name})
+            </span>
+          </div>
+        </div>
+
+        {chatOpen && (
+          <aside className="bg-slate-900 border border-slate-800 rounded-3xl p-4 flex flex-col justify-between h-full max-h-[540px]">
+            <h2 className="text-sm font-bold text-slate-200 pb-2 border-b border-slate-800">In-Call Chat</h2>
+
+            <div className="flex-1 overflow-y-auto space-y-2 py-3 pr-1">
+              {messages.length === 0 ? (
+                <p className="text-xs text-slate-500 italic">Share links or form notes here during the call...</p>
+              ) : (
+                messages.map((m, i) => (
+                  <div key={i} className="bg-slate-800 rounded-xl px-3 py-2 text-xs">
+                    <div className="flex justify-between text-[10px] text-slate-400 mb-0.5">
+                      <span className="font-semibold text-amber-300">{m.senderName}</span>
+                      <span>{m.time}</span>
+                    </div>
+                    <p className="text-slate-100 break-words">{m.text}</p>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <form onSubmit={sendChat} className="flex gap-2 pt-2 border-t border-slate-800">
+              <input
+                type="text"
+                placeholder="Type a message..."
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                className="flex-1 bg-slate-800 border border-slate-700 rounded-full px-3.5 py-2 text-xs text-white focus:outline-none focus:border-orange-500"
+              />
+              <button type="submit" className="bg-orange-600 hover:bg-orange-500 p-2 rounded-full cursor-pointer">
+                <Send className="w-4 h-4" />
+              </button>
+            </form>
+          </aside>
+        )}
       </div>
 
-      <div className="max-w-5xl w-full mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 items-center">
-        <div className="bg-slate-800 rounded-xl overflow-hidden aspect-video relative">
-          <video ref={localVideoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
-          <span className="absolute bottom-2 left-2 bg-black/60 text-xs px-2 py-1 rounded">You ({user.name})</span>
-        </div>
-
-        <div className="bg-slate-800 rounded-xl overflow-hidden aspect-video relative">
-          <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-full object-cover" />
-          <span className="absolute bottom-2 left-2 bg-black/60 text-xs px-2 py-1 rounded">Remote Participant</span>
-        </div>
-      </div>
-
-      <div className="flex justify-center gap-3 pt-4">
-        <button onClick={toggleMute} className="p-3 rounded-full bg-slate-700 hover:bg-slate-600 cursor-pointer">
-          {muted ? <MicOff className="w-5 h-5 text-red-400" /> : <Mic className="w-5 h-5" />}
+      <div className="flex flex-wrap justify-center gap-3 pb-2">
+        <button onClick={toggleMute} className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-800 hover:bg-slate-700 text-xs font-semibold cursor-pointer">
+          {muted ? <MicOff className="w-4 h-4 text-red-400" /> : <Mic className="w-4 h-4" />}
+          {muted ? 'Unmute' : 'Mute'}
         </button>
-        <button onClick={toggleCamera} className="p-3 rounded-full bg-slate-700 hover:bg-slate-600 cursor-pointer">
-          {camOff ? <VideoOff className="w-5 h-5 text-red-400" /> : <Video className="w-5 h-5" />}
+        <button onClick={toggleCamera} className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-800 hover:bg-slate-700 text-xs font-semibold cursor-pointer">
+          {camOff ? <VideoOff className="w-4 h-4 text-red-400" /> : <Video className="w-4 h-4" />}
+          {camOff ? 'Start Video' : 'Stop Video'}
         </button>
         <button
           onClick={toggleScreenShare}
-          className={`p-3 rounded-full cursor-pointer ${sharing ? 'bg-blue-600' : 'bg-slate-700 hover:bg-slate-600'}`}
-          title="Share Screen"
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold cursor-pointer ${
+            sharing ? 'bg-orange-600' : 'bg-slate-800 hover:bg-slate-700'
+          }`}
         >
-          <MonitorUp className="w-5 h-5" />
+          <MonitorUp className="w-4 h-4" />
+          {sharing ? 'Stop Share' : 'Share Screen'}
         </button>
-        <button onClick={() => cleanupAndExit(true)} className="p-3 rounded-full bg-red-600 hover:bg-red-700 cursor-pointer">
-          <PhoneOff className="w-5 h-5" />
+        <button
+          onClick={() => setChatOpen(!chatOpen)}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold cursor-pointer ${
+            chatOpen ? 'bg-slate-700' : 'bg-slate-800 hover:bg-slate-700'
+          }`}
+        >
+          <MessageSquare className="w-4 h-4" /> Chat
+        </button>
+        <button onClick={() => cleanupAndExit(true)} className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-xs font-bold cursor-pointer">
+          <PhoneOff className="w-4 h-4" /> End Call
         </button>
       </div>
+
+      {showFeedback && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <form
+            onSubmit={submitFeedback}
+            className="bg-white text-slate-900 max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl"
+          >
+            <h2 className="text-xl font-extrabold">Rate Your Consultation</h2>
+            <p className="text-xs text-slate-500">
+              Your feedback helps other students choose the right volunteer.
+            </p>
+
+            <div className="flex items-center gap-2 py-1">
+              {[1, 2, 3, 4, 5].map((num) => (
+                <button
+                  key={num}
+                  type="button"
+                  onClick={() => setStars(num)}
+                  className="cursor-pointer transition transform hover:scale-110"
+                >
+                  <Star
+                    className={`w-8 h-8 ${
+                      num <= stars ? 'fill-amber-400 text-amber-500' : 'text-slate-300'
+                    }`}
+                  />
+                </button>
+              ))}
+              <span className="ml-2 text-sm font-bold text-slate-700">{stars} / 5</span>
+            </div>
+
+            <textarea
+              rows={3}
+              placeholder="Write a short comment about your experience (optional)..."
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              className="w-full border border-slate-300 rounded-2xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+            />
+
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => navigate('/student')}
+                className="flex-1 border border-slate-300 text-slate-600 font-semibold py-2.5 rounded-full text-sm cursor-pointer"
+              >
+                Skip
+              </button>
+              <button
+                type="submit"
+                disabled={submittingFeedback}
+                className="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 rounded-full text-sm cursor-pointer"
+              >
+                {submittingFeedback ? 'Submitting...' : 'Submit Feedback'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

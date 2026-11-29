@@ -6,6 +6,8 @@ import ChatbotWidget from '../components/ChatbotWidget';
 
 export default function LandingPage() {
   const navigate = useNavigate();
+  const user = JSON.parse(localStorage.getItem('user') || 'null');
+  const targetPath = user ? (user.role === 'volunteer' ? '/volunteer' : '/student') : '/auth';
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FFFDF8] text-slate-900">
@@ -30,17 +32,25 @@ export default function LandingPage() {
 
             <div className="flex flex-wrap gap-3 pt-2">
               <button
-                onClick={() => navigate('/auth')}
+                onClick={() => navigate(targetPath)}
                 className="flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white font-semibold px-6 py-3.5 rounded-full text-sm shadow-lg shadow-orange-600/20 transition cursor-pointer"
               >
-                Start as Student <ArrowRight className="w-4 h-4" />
+                {user
+                  ? user.role === 'volunteer'
+                    ? 'Open Volunteer Desk'
+                    : 'Open AI Assistant'
+                  : 'Start as Student'}
+                <ArrowRight className="w-4 h-4" />
               </button>
-              <button
-                onClick={() => navigate('/services')}
-                className="bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-semibold px-6 py-3.5 rounded-full text-sm transition cursor-pointer"
-              >
-                Explore Services
-              </button>
+
+              {user?.role !== 'volunteer' && (
+                <button
+                  onClick={() => navigate('/services')}
+                  className="bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-semibold px-6 py-3.5 rounded-full text-sm transition cursor-pointer"
+                >
+                  Explore Services
+                </button>
+              )}
             </div>
           </div>
 

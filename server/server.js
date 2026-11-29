@@ -8,6 +8,8 @@ const { Server } = require('socket.io');
 const authRoutes = require('./routes/auth');
 const aiRoutes = require('./routes/ai');
 const sessionRoutes = require('./routes/sessions');
+const bookingRoutes = require('./routes/bookings');
+const formRoutes = require('./routes/forms');
 const Session = require('./models/Session');
 const User = require('./models/User');
 
@@ -19,6 +21,8 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', authRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api', sessionRoutes);
+app.use('/api', bookingRoutes);
+app.use('/api', formRoutes);
 
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -72,6 +76,35 @@ io.on('connection', (socket) => {
 
   socket.on('call:end', ({ sessionId }) => {
     io.to(sessionId).emit('call:end');
+  });
+
+  // Let each user join their personal room for instant notifications
+  socket.on('user:register', ({ userId }) => {
+    if (userId) socket.join(`user:${userId}`);
+  });
+
+  // Notify volunteer immediately when a student books a slot
+  socket.on('booking:new', ({ volunteerId }) => {
+    io.to(`user:${volunteerId}`).emit('booking:new');
+  });
+
+  // Notify student when volunteer accepts their booked appointment
+  socket.on('booking:accepted', ({ studentId, bookingId, sessionId, volunteerName, slot }) => {
+    io.to(`user:${studentId}`).emit('booking:accepted', {
+      bookingId,
+      sessionId,
+      volunteerName,
+      slot,
+    });
+  });
+
+  // In-call live chat
+  socket.on('call:chat', ({ sessionId, senderName, text }) => {
+    io.to(sessionId).emit('call:chat', {
+      senderName,
+      text,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    });
   });
 });
 
