@@ -112,6 +112,7 @@ export default function AIAssistantPage() {
 
     setError('');
     setExplanation('');
+    setChecklist(null);
     setLoadingAI(true);
 
     try {

@@ -8,9 +8,10 @@ const aiCache = new Map();
 
 // Fastest low-latency models first
 const MODELS = [
+  "gemini-3.5-flash-lite",
   "gemini-3.1-flash-lite",
-  "gemini-3.8-flash",
   "gemini-2.5-flash-lite",
+  "gemini-3.8-flash",
 ];
 
 function withTimeout(promise, ms = 10000) {
@@ -113,7 +114,10 @@ Instructions:
         const stream = await ai.models.generateContentStream({
           model,
           contents: prompt,
-          config: { maxOutputTokens: 350 },
+          config: {
+            maxOutputTokens: 250,
+            thinkingConfig: { thinkingLevel: "low" },
+          },
         });
 
         for await (const chunk of stream) {
