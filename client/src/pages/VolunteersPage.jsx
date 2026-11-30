@@ -121,11 +121,19 @@ export default function VolunteersPage() {
                   className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-5"
                 >
                   <div className="space-y-4">
-                    <div className="flex items-start justify-between">
+                    <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-full bg-amber-100 text-orange-700 flex items-center justify-center shrink-0">
-                          <UserCheck className="w-5 h-5" />
-                        </div>
+                        {v.photoUrl ? (
+                          <img
+                            src={v.photoUrl}
+                            alt={v.name}
+                            className="w-12 h-12 rounded-full object-cover border-2 border-amber-200 shrink-0"
+                          />
+                        ) : (
+                          <div className="w-12 h-12 rounded-full bg-amber-100 text-orange-700 flex items-center justify-center shrink-0">
+                            <UserCheck className="w-5 h-5" />
+                          </div>
+                        )}
                         <div>
                           <h2 className="font-bold text-slate-900">{v.name}</h2>
                           <p className="text-xs text-slate-500">
@@ -163,6 +171,12 @@ export default function VolunteersPage() {
                         {v.available ? "Online" : "Offline"}
                       </span>
                     </div>
+
+                    {v.bio && (
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        {v.bio}
+                      </p>
+                    )}
 
                     {/* Timing Slots */}
                     <div className="space-y-2">
@@ -206,14 +220,7 @@ export default function VolunteersPage() {
 
                   {/* Action Buttons */}
                   <div className="space-y-2 pt-2">
-                    {v.available && (
-                      <button
-                        onClick={connectDirectly}
-                        className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-full text-sm transition cursor-pointer"
-                      >
-                        <Video className="w-4 h-4" /> Connect Now (Live)
-                      </button>
-                    )}
+                    
 
                     {existingBooking?.status === "processing" ? (
                       <button

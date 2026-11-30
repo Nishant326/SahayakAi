@@ -10,23 +10,27 @@ const router = express.Router();
 // 1. Public list of all volunteers (online/offline + timings)
 router.get("/volunteers", async (req, res) => {
   const volunteers = await User.find({ role: 'volunteer' })
-  .select('name available availableSlots fee specialty rating ratingCount')
+  .select('name available availableSlots fee specialty rating ratingCount photoUrl bio upiId qrCodeUrl')
   .sort({ available: -1, name: 1 });
   res.json(volunteers);
 });
 
 // 2. Volunteer updates their available time slots
 router.patch("/volunteers/slots", auth, async (req, res) => {
-  const { availableSlots, fee, specialty } = req.body;
-  const updated = await User.findByIdAndUpdate(
-    req.user.id,
-    {
-      ...(availableSlots && { availableSlots }),
-      ...(fee !== undefined && { fee }),
-      ...(specialty && { specialty }),
-    },
-    { new: true },
-  ).select("-passwordHash");
+  const { availableSlots, fee, specialty, photoUrl, bio, upiId, qrCodeUrl } = req.body;
+const updated = await User.findByIdAndUpdate(
+  req.user.id,
+  {
+    ...(availableSlots && { availableSlots }),
+    ...(fee !== undefined && { fee }),
+    ...(specialty && { specialty }),
+    ...(photoUrl !== undefined && { photoUrl }),
+    ...(bio !== undefined && { bio }),
+    ...(upiId !== undefined && { upiId }),
+    ...(qrCodeUrl !== undefined && { qrCodeUrl }),
+  },
+  { new: true }
+).select('-passwordHash');
 });
 
 // 3. Create payment order (Razorpay if configured, else test order)

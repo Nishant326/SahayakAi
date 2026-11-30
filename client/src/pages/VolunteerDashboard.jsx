@@ -25,12 +25,16 @@ export default function VolunteerDashboard() {
   const [pastSessions, setPastSessions] = useState([]);
 
   const [slotInput, setSlotInput] = useState(
-    "10:00 AM - 11:00 AM, 4:00 PM - 5:00 PM",
+    "10:00 AM - 11:00 AM, 4:00 PM - 5:00 PM"
   );
   const [feeInput, setFeeInput] = useState(user.fee ?? 49);
   const [specialtyInput, setSpecialtyInput] = useState(
-    user.specialty || "SSC & Govt Exams",
+    user.specialty || "SSC & Govt Exams"
   );
+  const [photoUrl, setPhotoUrl] = useState(user.photoUrl || "");
+  const [bio, setBio] = useState(user.bio || "");
+  const [upiId, setUpiId] = useState(user.upiId || "");
+  const [qrCodeUrl, setQrCodeUrl] = useState(user.qrCodeUrl || "");
   const [rating, setRating] = useState(user.rating ?? 0);
   const [ratingCount, setRatingCount] = useState(user.ratingCount ?? 0);
   const [savedMsg, setSavedMsg] = useState("");
@@ -60,6 +64,10 @@ export default function VolunteerDashboard() {
         if (data?.availableSlots?.length)
           setSlotInput(data.availableSlots.join(", "));
         if (data?.fee !== undefined) setFeeInput(data.fee);
+        if (data?.photoUrl) setPhotoUrl(data.photoUrl);
+        if (data?.bio) setBio(data.bio);
+        if (data?.upiId) setUpiId(data.upiId);
+        if (data?.qrCodeUrl) setQrCodeUrl(data.qrCodeUrl);
         if (data?.rating !== undefined) setRating(data.rating);
         if (data?.ratingCount !== undefined) setRatingCount(data.ratingCount);
         setOnline(Boolean(data?.available));
@@ -81,6 +89,18 @@ export default function VolunteerDashboard() {
       socket.off("booking:new");
     };
   }, [navigate, user.id]);
+
+  const handleImageUpload = (e, setter) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 500 * 1024) {
+      alert("Please choose an image smaller than 500KB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onloadend = () => setter(reader.result);
+    reader.readAsDataURL(file);
+  };
 
   const toggleAvailability = async () => {
     const next = !online;
@@ -130,6 +150,10 @@ export default function VolunteerDashboard() {
       availableSlots,
       fee: Number(feeInput),
       specialty: specialtyInput,
+      photoUrl,
+      bio,
+      upiId,
+      qrCodeUrl,
     });
     setSavedMsg("Saved!");
     setTimeout(() => setSavedMsg(""), 2000);
@@ -148,42 +172,56 @@ export default function VolunteerDashboard() {
       <Navbar />
 
       <div className="max-w-4xl w-full mx-auto px-4 md:px-6 py-8 space-y-6">
-        {/* Status Header Card with Field & Rating */}
+        {/* Status Header Card with Photo, Field & Rating */}
         <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80 flex flex-wrap justify-between items-center gap-4">
-          <div className="space-y-2">
-            <h1 className="text-xl font-extrabold text-slate-900">
-              Volunteer Dashboard • {user.name || "Volunteer"}
-            </h1>
-
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200 font-semibold px-3 py-1 rounded-full">
-                <Briefcase className="w-3.5 h-3.5 text-orange-600" />{" "}
-                {specialtyInput}
-              </span>
-
-              <span className="inline-flex items-center gap-1 bg-yellow-50 text-amber-900 border border-yellow-200 font-bold px-3 py-1 rounded-full">
-                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
-                {ratingCount > 0
-                  ? `${rating} (${ratingCount} reviews)`
-                  : "No ratings yet"}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 text-sm pt-0.5">
-              <span
-                className={`w-2.5 h-2.5 rounded-full ${
-                  online ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
-                }`}
+          <div className="flex items-start gap-4">
+            {photoUrl ? (
+              <img
+                src={photoUrl}
+                alt={user.name}
+                className="w-14 h-14 rounded-full object-cover border-2 border-amber-200 shrink-0"
               />
-              <span
-                className={
-                  online ? "text-emerald-700 font-semibold" : "text-slate-500"
-                }
-              >
-                {online
-                  ? "Online — ready for incoming student requests"
-                  : "Offline — toggle online to receive requests"}
-              </span>
+            ) : (
+              <div className="w-14 h-14 rounded-full bg-amber-100 text-orange-700 flex items-center justify-center shrink-0">
+                <UserCheck className="w-7 h-7" />
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <h1 className="text-xl font-extrabold text-slate-900">
+                Volunteer Dashboard • {user.name || "Volunteer"}
+              </h1>
+
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200 font-semibold px-3 py-1 rounded-full">
+                  <Briefcase className="w-3.5 h-3.5 text-orange-600" />{" "}
+                  {specialtyInput}
+                </span>
+
+                <span className="inline-flex items-center gap-1 bg-yellow-50 text-amber-900 border border-yellow-200 font-bold px-3 py-1 rounded-full">
+                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+                  {ratingCount > 0
+                    ? `${rating} (${ratingCount} reviews)`
+                    : "No ratings yet"}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2 text-sm pt-0.5">
+                <span
+                  className={`w-2.5 h-2.5 rounded-full ${
+                    online ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
+                  }`}
+                />
+                <span
+                  className={
+                    online ? "text-emerald-700 font-semibold" : "text-slate-500"
+                  }
+                >
+                  {online
+                    ? "Online — ready for incoming student requests"
+                    : "Offline — toggle online to receive requests"}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -200,58 +238,123 @@ export default function VolunteerDashboard() {
           </button>
         </div>
 
-        {/* Set Available Timings, Work Type & Fee */}
+        {/* Set Profile, Timings, Work Type, Fee & QR Code */}
         <form
           onSubmit={saveTimings}
-          className="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex flex-wrap items-end gap-3"
+          className="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 space-y-4"
         >
-          <div className="flex-1 min-w-[200px]">
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Your Available Slots (comma separated)
-            </label>
-            <input
-              type="text"
-              value={slotInput}
-              onChange={(e) => setSlotInput(e.target.value)}
-              className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"
-            />
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="flex-1 min-w-[200px]">
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Your Available Slots (comma separated)
+              </label>
+              <input
+                type="text"
+                value={slotInput}
+                onChange={(e) => setSlotInput(e.target.value)}
+                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div className="min-w-[190px]">
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Working Field / Specialty
+              </label>
+              <select
+                value={specialtyInput}
+                onChange={(e) => setSpecialtyInput(e.target.value)}
+                className="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-sm"
+              >
+                <option>SSC & Govt Exams</option>
+                <option>JEE Main & Admissions</option>
+                <option>NSP & Scholarships</option>
+                <option>Income & Domicile Certificates</option>
+                <option>All Official Forms</option>
+              </select>
+            </div>
+
+            <div className="w-24">
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Fee (₹)
+              </label>
+              <input
+                type="number"
+                value={feeInput}
+                onChange={(e) => setFeeInput(e.target.value)}
+                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"
+              />
+            </div>
           </div>
 
-          <div className="min-w-[190px]">
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Working Field / Specialty
-            </label>
-            <select
-              value={specialtyInput}
-              onChange={(e) => setSpecialtyInput(e.target.value)}
-              className="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-sm"
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Short Bio / Experience
+              </label>
+              <input
+                type="text"
+                placeholder="e.g., Helped 50+ students with SSC & NSP forms"
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Your UPI ID (for payments)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g., nishant@okaxis"
+                value={upiId}
+                onChange={(e) => setUpiId(e.target.value)}
+                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Profile Photo (under 500KB)
+              </label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => handleImageUpload(e, setPhotoUrl)}
+                className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-amber-100 file:text-orange-800 file:font-semibold"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Payment QR Code Image
+              </label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => handleImageUpload(e, setQrCodeUrl)}
+                className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-emerald-100 file:text-emerald-800 file:font-semibold"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-1">
+            {qrCodeUrl ? (
+              <span className="text-xs text-emerald-700 font-semibold">
+                QR Code uploaded
+              </span>
+            ) : (
+              <span className="text-xs text-slate-400">
+                Upload your UPI QR so students can scan & pay
+              </span>
+            )}
+            <button
+              type="submit"
+              className="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-6 py-2.5 rounded-full cursor-pointer"
             >
-              <option>SSC & Govt Exams</option>
-              <option>JEE Main & Admissions</option>
-              <option>NSP & Scholarships</option>
-              <option>Income & Domicile Certificates</option>
-              <option>All Official Forms</option>
-            </select>
+              {savedMsg || "Save Profile & Timings"}
+            </button>
           </div>
-
-          <div className="w-24">
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Fee (₹)
-            </label>
-            <input
-              type="number"
-              value={feeInput}
-              onChange={(e) => setFeeInput(e.target.value)}
-              className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-5 py-2.5 rounded-full cursor-pointer"
-          >
-            {savedMsg || "Save Timings"}
-          </button>
         </form>
 
         {/* Volunteer Tabs */}
@@ -284,8 +387,7 @@ export default function VolunteerDashboard() {
                 : "bg-white text-slate-600 border border-slate-200"
             }`}
           >
-            <History className="w-4 h-4" /> Past Sessions ({pastSessions.length}
-            )
+            <History className="w-4 h-4" /> Past Sessions ({pastSessions.length})
           </button>
         </div>
 
