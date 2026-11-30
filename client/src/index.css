@@ -1,1 +1,556 @@
 @import "tailwindcss";
+
+
+/* ===============================
+   SAHAYAK AI LANDING PAGE MOTION
+================================ */
+
+/* Typography */
+.hero-heading,
+.section-heading {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  letter-spacing: -0.045em;
+}
+
+/* Hero background colour movement */
+.hero-motion {
+  background-size: 200% 200%;
+  animation: heroGradient 12s ease infinite;
+}
+
+@keyframes heroGradient {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Hero content entrance */
+.hero-content {
+  animation: slideUp 0.8s ease both;
+}
+
+.hero-image-wrap {
+  animation: fadeScale 1s ease both;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeScale {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Animated title */
+.animated-title {
+  background: linear-gradient(
+    90deg,
+    #ea580c,
+    #c2410c,
+    #f97316,
+    #ea580c
+  );
+  background-size: 250% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: titleShimmer 6s linear infinite;
+}
+
+@keyframes titleShimmer {
+  to {
+    background-position: 250% center;
+  }
+}
+
+/* Hero image hover */
+.hero-main-image {
+  transition: transform 0.6s ease, box-shadow 0.6s ease;
+}
+
+.hero-image-wrap:hover .hero-main-image {
+  transform: translateY(-7px) scale(1.015);
+  box-shadow: 0 30px 55px rgba(120, 75, 35, 0.20);
+}
+
+/* Floating note */
+.floating-note {
+  animation: floating 4s ease-in-out infinite;
+}
+
+@keyframes floating {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+/* Buttons */
+.primary-btn {
+  transition: transform 0.3s ease, box-shadow 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.primary-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 15px 30px rgba(234, 88, 12, 0.30);
+}
+
+.secondary-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+}
+
+/* Process card */
+.process-card {
+  position: relative;
+  transition:
+    transform 0.4s ease,
+    box-shadow 0.4s ease,
+    border-color 0.4s ease;
+  animation: slideUp 0.8s ease both;
+}
+
+.process-card:hover {
+  transform: translateY(-12px);
+  box-shadow: 0 25px 45px rgba(15, 23, 42, 0.15);
+  border-color: rgba(234, 88, 12, 0.25);
+}
+
+/* Card image zoom */
+.process-image {
+  transition: transform 0.7s ease;
+}
+
+.process-card:hover .process-image {
+  transform: scale(1.08);
+}
+
+/* Step icons */
+.step-icon {
+  transition: transform 0.4s ease;
+}
+
+.process-card:hover .step-icon {
+  transform: rotate(-6deg) scale(1.12);
+}
+
+.step-icon-blue {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.step-icon-emerald {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.step-icon-orange {
+  background: #fff7ed;
+  color: #ea580c;
+}
+
+/* Mobile adjustments */
+@media (max-width: 768px) {
+  .hero-motion {
+    background-size: 100% 100%;
+  }
+
+  .hero-heading {
+    font-size: 2.5rem;
+  }
+
+  .floating-note {
+    left: 10px;
+    bottom: -15px;
+  }
+
+  .process-card:hover {
+    transform: translateY(-5px);
+  }
+}
+
+/* Accessibility: respect reduced-motion settings */
+@media (prefers-reduced-motion: reduce) {
+  .hero-motion,
+  .hero-content,
+  .hero-image-wrap,
+  .animated-title,
+  .floating-note,
+  .process-card {
+    animation: none !important;
+  }
+
+  .process-card,
+  .process-image,
+  .hero-main-image,
+  .primary-btn,
+  .secondary-btn {
+    transition: none !important;
+  }
+}
+/* ===============================
+   SAHAYAK AI LANDING PAGE MOTION
+================================ */
+
+/* Typography */
+.hero-heading,
+.section-heading {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  letter-spacing: -0.045em;
+}
+
+/* Hero background colour movement */
+.hero-motion {
+  background-size: 200% 200%;
+  animation: heroGradient 12s ease infinite;
+}
+
+@keyframes heroGradient {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Hero content entrance */
+.hero-content {
+  animation: slideUp 0.8s ease both;
+}
+
+.hero-image-wrap {
+  animation: fadeScale 1s ease both;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeScale {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Animated title */
+.animated-title {
+  background: linear-gradient(
+    90deg,
+    #ea580c,
+    #c2410c,
+    #f97316,
+    #ea580c
+  );
+  background-size: 250% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: titleShimmer 6s linear infinite;
+}
+
+@keyframes titleShimmer {
+  to {
+    background-position: 250% center;
+  }
+}
+
+/* Hero image hover */
+.hero-main-image {
+  transition: transform 0.6s ease, box-shadow 0.6s ease;
+}
+
+.hero-image-wrap:hover .hero-main-image {
+  transform: translateY(-7px) scale(1.015);
+  box-shadow: 0 30px 55px rgba(120, 75, 35, 0.20);
+}
+
+/* Floating note */
+.floating-note {
+  animation: floating 4s ease-in-out infinite;
+}
+
+@keyframes floating {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+/* Buttons */
+.primary-btn {
+  transition: transform 0.3s ease, box-shadow 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.primary-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 15px 30px rgba(234, 88, 12, 0.30);
+}
+
+.secondary-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+}
+
+/* Process card */
+.process-card {
+  position: relative;
+  transition:
+    transform 0.4s ease,
+    box-shadow 0.4s ease,
+    border-color 0.4s ease;
+  animation: slideUp 0.8s ease both;
+}
+
+.process-card:hover {
+  transform: translateY(-12px);
+  box-shadow: 0 25px 45px rgba(15, 23, 42, 0.15);
+  border-color: rgba(234, 88, 12, 0.25);
+}
+
+/* Card image zoom */
+.process-image {
+  transition: transform 0.7s ease;
+}
+
+.process-card:hover .process-image {
+  transform: scale(1.08);
+}
+
+/* Step icons */
+.step-icon {
+  transition: transform 0.4s ease;
+}
+
+.process-card:hover .step-icon {
+  transform: rotate(-6deg) scale(1.12);
+}
+
+.step-icon-blue {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.step-icon-emerald {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.step-icon-orange {
+  background: #fff7ed;
+  color: #ea580c;
+}
+
+/* Mobile adjustments */
+@media (max-width: 768px) {
+  .hero-motion {
+    background-size: 100% 100%;
+  }
+
+  .hero-heading {
+    font-size: 2.5rem;
+  }
+
+  .floating-note {
+    left: 10px;
+    bottom: -15px;
+  }
+
+  .process-card:hover {
+    transform: translateY(-5px);
+  }
+}
+
+/* Accessibility: respect reduced-motion settings */
+@media (prefers-reduced-motion: reduce) {
+  .hero-motion,
+  .hero-content,
+  .hero-image-wrap,
+  .animated-title,
+  .floating-note,
+  .process-card {
+    animation: none !important;
+  }
+
+  .process-card,
+  .process-image,
+  .hero-main-image,
+  .primary-btn,
+  .secondary-btn {
+    transition: none !important;
+  }
+}
+/* Premium guidance badge */
+
+.guidance-badge {
+  background: linear-gradient(
+    120deg,
+    #fff4df,
+    #ffffff,
+    #fff7ed
+  );
+  border: 1px solid rgba(234, 88, 12, 0.18);
+  box-shadow: 0 5px 18px rgba(120, 53, 15, 0.08);
+  transition: all 0.35s ease;
+}
+
+.guidance-badge:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(234, 88, 12, 0.16);
+  border-color: rgba(234, 88, 12, 0.4);
+}
+
+.guidance-icon {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: #ffedd5;
+  transition: transform 0.35s ease;
+}
+
+.guidance-badge:hover .guidance-icon {
+  transform: rotate(-10deg) scale(1.08);
+}
+
+/* Better hero image */
+
+.hero-main-image {
+  min-height: 340px;
+  object-position: center;
+  transition: all 0.5s ease;
+}
+
+.hero-image-wrap:hover .hero-main-image {
+  transform: translateY(-6px) scale(1.015);
+}
+
+/* Image cards */
+
+.process-image-wrap {
+  background: #fff7ed;
+}
+
+.process-image {
+  transition: transform 0.7s ease;
+}
+
+.process-card:hover .process-image {
+  transform: scale(1.08);
+}
+/* Typography */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: #FFFDF8;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Floating graphics */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+.floating {
+  animation: float 4s ease-in-out infinite;
+}
+
+/* Soft animated glow */
+@keyframes glow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.08);
+  }
+}
+
+.glow-effect {
+  animation: glow 5s ease-in-out infinite;
+}
+
+/* Better cards */
+.interactive-card {
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.interactive-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 22px 45px rgba(15, 23, 42, 0.13);
+  border-color: #fed7aa;
+}
+
+/* Buttons */
+button {
+  transition: all 0.3s ease;
+}
+
+/* Selection */
+::selection {
+  background: #fed7aa;
+  color: #7c2d12;
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
